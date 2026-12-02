@@ -1,10 +1,10 @@
-# Bank SMS Relay — 0.2.1-dev
+# Bank SMS Relay — 0.2.2-dev
 
 اپلیکیشن اندروید Kotlin برای انتقال خودکار پیامک‌های تراکنشی بانکی جدید به سرور شخصی. شناسایی براساس متن انجام می‌شود و شماره فرستنده شرط پذیرش نیست. فیلتر محافظه‌کارانه به نشانه‌های تراکنش، مبلغ، حساب/بانک و مانده نیاز دارد و پیام‌های دارای نشانه رمز یا احراز هویت را رد می‌کند. این فیلتر قطعی نیست و ممکن است برخی قالب‌های واقعی بانکی را تشخیص ندهد. پیام‌های پذیرفته‌شده بدون تغییر متن ارسال می‌شوند. پیام‌های قدیمی خوانده نمی‌شوند.
 
 ## ساخت APK
 
-یک repository خالی ایجاد و محتوای این پوشه را push کنید. workflow در `.github/workflows/android-debug.yml` روی push و اجرای دستی و pull request اجرا می‌شود. Java 17، Gradle 8.9، Android SDK 35 و AGP 8.7.3. در Actions، artifact با نام `bank-sms-relay-debug` را دانلود کنید. APK با کلید debug امضا می‌شود. حداقل Android 7.0 (API 24)؛ Android 7.1 (API 25) نیز پشتیبانی هدف است. تنظیمات ظاهری خاص API 26 و بالاتر به resources نسخه‌ای منتقل شده‌اند.
+یک repository خالی ایجاد و محتوای این پوشه را push کنید. workflow در `.github/workflows/android-debug.yml` روی push و اجرای دستی و pull request اجرا می‌شود. Runner ثابت Ubuntu 24.04 با Android SDK پیش‌نصب‌شده، Java 17، Gradle 8.9، Android SDK 35 و AGP 8.7.3. در Actions، artifact با نام `bank-sms-relay-debug` را دانلود کنید. APK با کلید debug امضا می‌شود. حداقل Android 7.0 (API 24)؛ Android 7.1 (API 25) نیز پشتیبانی هدف است. تنظیمات ظاهری خاص API 26 و بالاتر به resources نسخه‌ای منتقل شده‌اند.
 
 ساخت محلی در محیط دارای SDK و Gradle:
 
