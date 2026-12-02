@@ -31,6 +31,7 @@ class MainActivity : Activity() {
     private lateinit var queueLabel: TextView
     private lateinit var permissionLabel: TextView
     private var lastEnabled: Boolean? = null
+    private var lastGranted: Boolean? = null
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
     private val refresh = object : Runnable {
@@ -93,6 +94,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(18), dp(16), dp(24))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            isFocusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         val frame = FrameLayout(this).apply {
             addView(root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
@@ -114,7 +117,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(22), dp(20), dp(20))
         }
         add(root, hero)
-        add(hero, label("BANK / RELAY", 12f, Color.rgb(171, 224, 214), true).apply { textDirection = View.TEXT_DIRECTION_LTR; gravity = Gravity.RIGHT; letterSpacing = 0.12f })
+        add(hero, label(getString(R.string.app_name), 14f, Color.rgb(171, 224, 214), true))
         add(hero, label("مدیریت پیامک بانکی", 25f, Color.WHITE, true), 8)
         add(hero, label("ارسال خودکار پیامک‌های تراکنشی", 14f, Color.rgb(207, 232, 226)), 5)
         stateLabel = label("", 15f, Color.WHITE, true).apply {
@@ -127,7 +130,6 @@ class MainActivity : Activity() {
         add(overview, label("پیام در انتظار ارسال", 13f, muted))
         status = label("", 13f, ink).apply {
             background = shape(pale, 12); setPadding(dp(12), dp(12), dp(12), dp(12))
-            setTextIsSelectable(true)
         }
         add(overview, status, 12)
         val server = card(root, "تنظیمات سرور", "مقصد دریافت پیامک‌ها و بررسی اتصال")
@@ -156,9 +158,11 @@ class MainActivity : Activity() {
                     Scheduler.cancel(this); RelayStore.clear(this); updateStatus()
                 }.show()
         }
-        add(root, label("Bank SMS Relay · 0.2.2-dev", 12f, muted).apply { gravity = Gravity.CENTER; textDirection = View.TEXT_DIRECTION_LTR }, 20)
+        add(root, label("تراکنش · 0.2.3-dev", 12f, muted).apply { gravity = Gravity.CENTER }, 20)
         val s = RelayStore.settings(this)
         endpoint.setText(s.endpoint); http.isChecked = s.allowHttp; auto.isChecked = s.autoStart
+        // Do not let the server input take focus and pull the scroll position on launch.
+        root.requestFocus()
         if (s.enabled && RelayStore.count(this) > 0) Scheduler.schedule(this)
         updateStatus()
     }
@@ -190,23 +194,30 @@ class MainActivity : Activity() {
             runOnUiThread { if (!isDestroyed) { test.isEnabled = true; AlertDialog.Builder(this).setTitle("نتیجه تست").setMessage(result).setPositiveButton("باشه", null).show() } }
         }
     }
+    private fun TextView.updateText(value: String) {
+        if (text.toString() != value) text = value
+    }
     private fun updateStatus() {
         val enabled = RelayStore.settings(this).enabled
         val granted = permitted()
         val active = enabled && granted
         val count = RelayStore.count(this)
-        toggle.text = if (enabled) "توقف ارسال خودکار" else "فعال‌سازی ارسال خودکار"
+        // Avoid requesting layout/focus every second for unchanged status values.
         if (lastEnabled != enabled) {
+            toggle.updateText(if (enabled) "توقف ارسال خودکار" else "فعال‌سازی ارسال خودکار")
             styleButton(toggle, primary = !enabled, destructive = enabled)
             lastEnabled = enabled
         }
-        stateLabel.text = if (active) "●  ارسال خودکار فعال است" else "○  ارسال خودکار غیرفعال است"
-        queueLabel.text = java.text.NumberFormat.getIntegerInstance(java.util.Locale("fa")).format(count)
-        permissionLabel.text = if (granted) "مجوز دریافت پیامک داده شده است" else "مجوز دریافت پیامک لازم است"
-        permissionLabel.setTextColor(if (granted) accent else danger)
-        permissionButton.text = if (granted) "مجوز فعال است" else "درخواست مجوز دریافت SMS"
-        permissionButton.isEnabled = !granted
-        status.text = RelayStore.status(this)
+        stateLabel.updateText(if (active) "●  ارسال خودکار فعال است" else "○  ارسال خودکار غیرفعال است")
+        queueLabel.updateText(java.text.NumberFormat.getIntegerInstance(java.util.Locale("fa")).format(count))
+        if (lastGranted != granted) {
+            permissionLabel.updateText(if (granted) "مجوز دریافت پیامک داده شده است" else "مجوز دریافت پیامک لازم است")
+            permissionLabel.setTextColor(if (granted) accent else danger)
+            permissionButton.updateText(if (granted) "مجوز فعال است" else "درخواست مجوز دریافت SMS")
+            permissionButton.isEnabled = !granted
+            lastGranted = granted
+        }
+        status.updateText(RelayStore.status(this))
     }
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     override fun onResume() { super.onResume(); handler.post(refresh) }
