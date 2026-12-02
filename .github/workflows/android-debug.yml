@@ -1,8 +1,17 @@
 name: Android Debug APK
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      full_checks:
+        description: Run unit tests and Android lint
+        type: boolean
+        default: true
+concurrency:
+  group: android-debug-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -29,10 +38,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Test and build APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Build debug APK
+        run: gradle --no-daemon --build-cache :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: bank-sms-relay-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          compression-level: 0
+      - name: Unit tests and Android lint
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.full_checks) }}
+        run: gradle --no-daemon --build-cache :app:testDebugUnitTest :app:lintDebug
