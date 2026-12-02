@@ -16,7 +16,6 @@ class SmsReceiver : BroadcastReceiver() {
         val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         if (parts.isEmpty()) return
         val original = parts.joinToString("") { it.messageBody.orEmpty() }
-        if (!TransactionFilter.accepts(original)) return
         try {
             Endpoint.parse(settings.endpoint, settings.allowHttp)
             val first = parts.first()

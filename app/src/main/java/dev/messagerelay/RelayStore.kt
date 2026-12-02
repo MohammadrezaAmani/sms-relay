@@ -39,13 +39,11 @@ object RelayStore {
     fun testItem(s: Settings) = Item(UUID.randomUUID().toString(), s.endpoint, s.allowHttp,
         "Message Relay test", System.currentTimeMillis(), "test")
     fun smsItem(s: Settings, text: String, sender: String, timestamp: Long): Item {
-        require(TransactionFilter.accepts(text))
         val digest = MessageDigest.getInstance("SHA-256").digest("$sender\u0000$timestamp\u0000$text".toByteArray(Charsets.UTF_8))
         val id = digest.joinToString("") { "%02x".format(it.toInt() and 255) }
         return Item(id, s.endpoint, s.allowHttp, text, timestamp, sender)
     }
     @Synchronized fun add(c: Context, item: Item) {
-        require(TransactionFilter.accepts(item.text))
         val q = queue(c); if (q.any { it.id == item.id }) return
         require(q.size < 1000) { "صف پر است." }; q.add(item); write(c, q)
     }

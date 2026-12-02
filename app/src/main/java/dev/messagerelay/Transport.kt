@@ -4,7 +4,7 @@ import java.net.HttpURLConnection
 
 object Transport {
     fun post(item: RelayStore.Item, kind: String = "transaction_sms"): Int {
-        require(kind == "test" || (kind == "transaction_sms" && TransactionFilter.accepts(item.text)))
+        require(kind == "test" || (kind == "transaction_sms"))
         val url = Endpoint.parse(item.endpoint, item.allowHttp).toURL()
         val c = url.openConnection() as HttpURLConnection
         try {
